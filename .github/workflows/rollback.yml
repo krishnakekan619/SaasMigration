@@ -28,7 +28,7 @@ jobs:
     environment: ${{ github.event.inputs.environment }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       # ── Fetch Harbor credentials from Vault (same as ci-cd.yml) ──────────────
       - name: Fetch Harbor credentials from Vault

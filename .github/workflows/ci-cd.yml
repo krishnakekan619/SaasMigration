@@ -78,7 +78,7 @@ jobs:
       trade:             ${{ steps.filter.outputs.trade }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Detect service changes
         id: filter
@@ -114,7 +114,7 @@ jobs:
         service: ${{ fromJson(needs.paths-filter.outputs.changed) }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Run pytest (SQLite, in-container, pip cache mounted)
         run: |
@@ -143,7 +143,7 @@ jobs:
         service: ${{ fromJson(needs.paths-filter.outputs.changed) }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
@@ -187,7 +187,7 @@ jobs:
       image_tag: ${{ steps.meta.outputs.image_tag }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Compute immutable image tag
         id: meta
@@ -323,7 +323,7 @@ jobs:
     environment: dev
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Login to Harbor
         run: |
@@ -376,7 +376,7 @@ jobs:
       url:  http://localhost:8010
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Login to Harbor
         run: |
@@ -429,7 +429,7 @@ jobs:
       url:  http://localhost:8020
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Extract semver from git tag
         id: version
