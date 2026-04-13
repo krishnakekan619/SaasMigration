@@ -82,7 +82,7 @@ jobs:
 
       - name: Detect service changes
         id: filter
-        uses: dorny/paths-filter@v3.0.2
+        uses: dorny/paths-filter@v4.0.1
         with:
           # On a tag push treat every service as changed so everything is built.
           # On branch pushes filter by actual file paths.
