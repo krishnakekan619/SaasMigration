@@ -1,0 +1,45 @@
+# Prometheus Helm Values (Production-grade for Dev)
+# Configures scraping, retention, and storage.
+
+prometheus:
+  prometheusSpec:
+    serviceMonitorSelectorNilUsesHelmValues: false
+    serviceAccountName: prometheus-sa
+    
+    # Retention & Storage
+    retention: 15d
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp2
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 20Gi
+
+    # Rule & Scrape Config
+    ruleSelectorNilUsesHelmValues: false
+
+alertmanager:
+  enabled: true
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      group_by: ['alertname', 'cluster', 'service']
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 12h
+      receiver: 'default-receiver'
+    receivers:
+      - name: 'default-receiver'
+        # Placeholder for Slack/PagerDuty/Email
+        # slack_configs:
+        #   - api_url: 'https://hooks.slack.com/services/...'
+        #     channel: '#monitoring-alerts'
+
+kubeStateMetrics:
+  enabled: true
+
+nodeExporter:
+  enabled: true

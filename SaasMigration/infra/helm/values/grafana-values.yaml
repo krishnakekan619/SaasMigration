@@ -1,0 +1,44 @@
+# Grafana Helm Values
+# Configures the visualization dashboard and datasources.
+
+adminPassword: "admin" # Should be changed or injected via secret in Prod
+
+persistence:
+  enabled: true
+  storageClassName: gp2
+  size: 5Gi
+
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        url: http://prometheus-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        access: proxy
+        isDefault: true
+
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - name: 'default'
+        orgId: 1
+        folder: ''
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/default
+
+# Automatically import common Kubernetes dashboards
+dashboards:
+  default:
+    kubernetes-nodes:
+      gnetId: 3119
+      revision: 2
+      datasource: Prometheus
+    kubernetes-pods:
+      gnetId: 6417
+      revision: 1
+      datasource: Prometheus

@@ -1,0 +1,37 @@
+name: Terraform Security Scan
+
+on:
+  pull_request:
+    paths:
+      - 'infra/terraform/**'
+  push:
+    branches: [ main ]
+    paths:
+      - 'infra/terraform/**'
+
+jobs:
+  checkov:
+    name: Checkov Scan (SCA)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Format
+        run: terraform fmt -check -recursive infra/aws
+
+      - name: Terraform Validate
+        run: terraform validate infra/aws/environments/dev
+
+      - name: Run Checkov
+        uses: bridgecrewio/checkov-action@master
+        with:
+          directory: infra/terraform
+          framework: terraform
+          soft_fail: true # Set to false to fail build on high-risk finds
+          quiet: true
+          output_format: cli
+          download_external_modules: true
+          # This will scan our VPC, EKS, RDS and Secrets modules

@@ -1,0 +1,39 @@
+# Argo Rollout: Advanced Canary Strategy for Auth Service
+# Replaces the standard Deployment to enable gradual traffic shifting.
+
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: auth-service
+  namespace: default
+spec:
+  replicas: 3
+  strategy:
+    canary:
+      # Gradually increase traffic to the new version
+      steps:
+      - setWeight: 20
+      - pause: { duration: 10m } # Wait 10 mins for monitoring
+      - setWeight: 50
+      - pause: { duration: 5m }
+      - setWeight: 100
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    metadata:
+      labels:
+        app: auth-service
+    spec:
+      containers:
+      - name: auth-service
+        image: saas-registry:5000/auth-service:latest
+        ports:
+        - containerPort: 3000
+        env:
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: auth-service-db-secret
+              key: username
+        # ... (rest of the spec matches original deployment)

@@ -1,0 +1,25 @@
+# ArgoCD Application: Auth Service (Dev)
+# This manifest tells ArgoCD to "sync" the cluster state to your Git repository.
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: auth-service-dev
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: 'https://github.com/your-org/saas-stock-prediction.git' # Replace with your repo
+    targetRevision: HEAD
+    path: infra/helm # The folder where our Helm templates live
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

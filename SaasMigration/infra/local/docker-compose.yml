@@ -1,0 +1,66 @@
+# Local SaaS Simulation Stack (Zero-Cloud Environment)
+# Orchestrates all standalone containers for Registry, Database, Secrets, and K8s.
+
+services:
+  # 1. Local Image Registry (Replaces AWS ECR)
+  registry:
+    image: registry:2
+    container_name: saas-registry
+    ports:
+      - "5000:5000"
+    networks:
+      - saas-bridge
+    restart: always
+
+  # 2. Local Database (Replaces AWS RDS)
+  db:
+    image: postgres:16-alpine
+    container_name: saas-db
+    environment:
+      POSTGRES_DB: authdb
+      POSTGRES_USER: dbadmin
+      POSTGRES_PASSWORD: password123
+    ports:
+      - "5432:5432"
+    networks:
+      - saas-bridge
+
+  # 3. LocalStack (Replaces AWS Secrets Manager & IAM)
+  localstack:
+    image: localstack/localstack:latest
+    container_name: saas-secrets
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=secretsmanager,iam,s3
+      - DEBUG=1
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    networks:
+      - saas-bridge
+
+  # 4. Local Kubernetes (k3s) - Lightweight K8s in a container (Replaces EKS)
+  k8s:
+    image: rancher/k3s:v1.29.1-k3s1
+    container_name: saas-cluster
+    privileged: true # Required for k3s to manage networking
+    command: server --disable traefik --node-name local-node
+    environment:
+      - K3S_KUBECONFIG_OUTPUT=/output/kubeconfig.yaml
+      - K3S_KUBECONFIG_MODE=644
+    volumes:
+      - k3s-data:/var/lib/rancher/k3s
+      - .:/output # Export kubeconfig to the local infra/local directory
+    ports:
+      - "6443:6443" # K8s API
+    networks:
+      - saas-bridge
+
+networks:
+  saas-bridge:
+    name: saas-bridge
+    driver: bridge
+
+volumes:
+  k3s-data:

@@ -1,0 +1,8 @@
+{
+  "name": "@saas/common-logger",
+  "version": "1.0.0",
+  "main": "index.js",
+  "dependencies": {
+    "winston": "^3.13.0"
+  }
+}

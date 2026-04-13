@@ -1,0 +1,16 @@
+# Checkov Configuration for SaaS Migration
+# Customizes which security checks to run or skip.
+
+directory:
+  - infra/terraform
+skip-check:
+  - CKV_AWS_144: "EBS volume encryption (S3) skip for Dev"
+  - CKV_AWS_119: "KMS encryption skip for Dev"
+  - CKV_AWS_21: "Versioning for Dev S3 buckets"
+check:
+  - CKV_AWS_158: "Ensure RDS is encrypted"
+  - CKV_AWS_118: "Ensure RDS is encrypted at rest"
+  - CKV_AWS_39: "Ensure EKS public access is restricted"
+  - CKV_AWS_37: "Ensure EKS endpoint is private"
+verbose: true
+soft-fail: true

@@ -1,0 +1,37 @@
+# Standalone Management Runner for Local SaaS Simulation
+# Contains all tools needed to build, scan, and deploy (act, helm, kubectl, docker-cli).
+
+FROM ubuntu:22.04
+
+# Avoid interaction during package installs
+ENV DEBIAN_FRONTEND=noninteractive
+
+# 1. Install essential system tools
+RUN apt-get update && apt-get install -y \
+    curl \
+    git \
+    docker.io \
+    nodejs \
+    npm \
+    unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+# 2. Install act (Local GitHub Actions runner)
+RUN curl -s https://raw.githubusercontent.com/nektos/act/master/install.sh | bash
+
+# 3. Install kubectl (Kubernetes CLI)
+RUN curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" \
+    && install -m 0755 kubectl /usr/local/bin/kubectl \
+    && rm kubectl
+
+# 4. Install Helm v3 (K8s Package Manager)
+RUN curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+
+# 5. Install Trivy (Container Scanner)
+RUN curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+
+# Set the working directory to the project root (mounted via volume)
+WORKDIR /workspace
+
+# Default command: Open a bash shell for orchestrating local jobs
+ENTRYPOINT ["/bin/bash"]
