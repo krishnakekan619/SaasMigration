@@ -203,7 +203,7 @@ jobs:
 
       # Set up Docker Buildx so we can use --cache-from/--cache-to type=registry
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3.3.0
+        uses: docker/setup-buildx-action@v4.0.0
         with:
           driver-opts: network=host    # runner can reach Harbor on localhost:5000
 
